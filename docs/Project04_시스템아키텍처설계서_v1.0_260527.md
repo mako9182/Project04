@@ -23,7 +23,7 @@
 │  - DeliveryAPI/Directions API 호출                  │
 │  - 평가 점수 계산                                   │
 ├─────────────────────────────────────────────────────┤
-│         Persistence Layer (DBUtil.java)             │
+│         Persistence Layer (db.jsp)                  │
 │  - Connection 관리 (getConnection())                │
 │  - PreparedStatement 사용                           │
 │  - 트랜잭션 관리                                     │
@@ -41,7 +41,7 @@
 | **Presentation** | JSP/HTML/CSS | HTML5 | 사용자 인터페이스 |
 | **Business** | JavaScript/AJAX | ES5+ | 클라이언트 로직 |
 | **Business** | JSP Scriptlet | Java | 서버 로직 |
-| **Persistence** | DBUtil.java | Java | DB 접근 |
+| **Persistence** | db.jsp | JSP | DB 접근 |
 | **Persistence** | JDBC | Java 8+ | DB 드라이버 |
 | **Data** | MySQL | 8.0 | 데이터베이스 |
 | **WAS** | Apache Tomcat | 9.0 | 웹 서버 |
@@ -53,7 +53,7 @@
 
 ---
 
-## 2. JSP 파일 구성 (29개)
+## 2. JSP 파일 구성 (59개)
 
 ### 2.1 Buyer 시스템 (파란색, 10개 파일)
 | 파일명 | 용도 | 주요 기능 |
@@ -98,7 +98,7 @@
 | initDb.jsp | DB 초기화 | 개발용 (initDb 실행) |
 | db.jsp | DB 관리 | 개발용 (테스트 쿼리) |
 | style.css | 스타일시트 | 공통 CSS |
-| claim.jsp | 클레임 | 클레임 등록 (진행 중) |
+| claim.jsp | 클레임 | 클레임 등록·응답·상태 관리 (구현) |
 
 ---
 
@@ -175,7 +175,7 @@ convertImagesToBase64()
   });
 ```
 
-### 3.3 Persistence Layer (DBUtil.java)
+### 3.3 Persistence Layer (db.jsp, 설계안의 DBUtil 역할)
 
 ```java
 public class DBUtil {

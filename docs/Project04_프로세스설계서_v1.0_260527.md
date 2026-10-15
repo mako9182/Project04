@@ -183,7 +183,7 @@ RECEIVINGS (입고)
       ↓
 INSPECTIONS (검수)
   ├─ inspection_id = PK
-  └─ inspection_result + pass_qty + fail_qty
+  └─ inspection_result + pass_qty + defect_qty
 ```
 
 ### 3.2 배송 추적 데이터 흐름

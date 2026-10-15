@@ -50,271 +50,256 @@ SHIPMENTS (1) ──◇─ RECEIVINGS (N)
 
 ### 2.1 BUYERS (구매업체)
 ```sql
-CREATE TABLE BUYERS (
-  buyer_id VARCHAR(50) PRIMARY KEY,
-  company_name VARCHAR(100) NOT NULL,
-  manager_name VARCHAR(50),
-  email VARCHAR(100) UNIQUE,
-  phone VARCHAR(20),
-  address VARCHAR(255),
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+CREATE TABLE buyers (
+  buyer_id varchar(30) NOT NULL,
+  password varchar(100) NOT NULL,
+  company_name varchar(150) NOT NULL,
+  representative varchar(100) DEFAULT NULL,
+  business_no varchar(50) NOT NULL,
+  address varchar(255) DEFAULT NULL,
+  manager_name varchar(100) NOT NULL,
+  department varchar(100) DEFAULT NULL,
+  phone varchar(30) DEFAULT NULL,
+  email varchar(120) NOT NULL,
+  company_intro text,
+  homepage varchar(255) DEFAULT NULL,
+  products varchar(255) DEFAULT NULL,
+  contact_type varchar(100) DEFAULT NULL,
+  PRIMARY KEY (buyer_id)
 );
 ```
 **용도**: 구매업체 정보 저장
-**인덱스**: buyer_id (PK), email (UNIQUE)
+**인덱스**: 기본 키(PK) 기준 (SQL에 보조 인덱스 미정의)
 
 ### 2.2 SUPPLIERS (공급업체)
 ```sql
-CREATE TABLE SUPPLIERS (
-  supplier_id VARCHAR(50) PRIMARY KEY,
-  company_name VARCHAR(100) NOT NULL,
-  business_no VARCHAR(20),
-  certifications TEXT,
-  email VARCHAR(100) UNIQUE,
-  phone VARCHAR(20),
-  address VARCHAR(255),
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+CREATE TABLE suppliers (
+  supplier_id varchar(30) NOT NULL,
+  password varchar(100) NOT NULL,
+  company_name varchar(150) NOT NULL,
+  business_no varchar(50) NOT NULL,
+  representative varchar(100) DEFAULT NULL,
+  address varchar(255) NOT NULL,
+  manager_name varchar(100) NOT NULL,
+  phone varchar(30) NOT NULL,
+  email varchar(120) NOT NULL,
+  company_intro text,
+  homepage varchar(255) DEFAULT NULL,
+  certifications varchar(255) DEFAULT NULL,
+  contact_type varchar(50) DEFAULT '본사',
+  PRIMARY KEY (supplier_id)
 );
 ```
 **용도**: 공급업체 정보 저장
-**인덱스**: supplier_id (PK), email (UNIQUE)
+**인덱스**: 기본 키(PK) 기준 (SQL에 보조 인덱스 미정의)
 
 ### 2.3 PARTS (부품 마스터)
 ```sql
-CREATE TABLE PARTS (
-  part_id VARCHAR(50) PRIMARY KEY,
-  part_number VARCHAR(50) UNIQUE NOT NULL,
-  oem_part_no VARCHAR(50),
-  part_name VARCHAR(100) NOT NULL,
-  category VARCHAR(50),
-  specification TEXT,
-  material VARCHAR(100),
-  weight_kg DECIMAL(10,2),
-  part_image LONGTEXT,  -- Base64 인코딩 이미지
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  INDEX idx_part_name (part_name),
-  INDEX idx_part_number (part_number),
-  INDEX idx_oem_part_no (oem_part_no)
+CREATE TABLE parts (
+  part_id varchar(30) NOT NULL,
+  part_number varchar(80) NOT NULL,
+  oem_part_no varchar(80) DEFAULT NULL,
+  part_name varchar(150) NOT NULL,
+  category varchar(100) NOT NULL,
+  sub_category varchar(100) DEFAULT NULL,
+  vehicle_maker varchar(100) DEFAULT NULL,
+  vehicle_model varchar(100) DEFAULT NULL,
+  model_year varchar(30) DEFAULT NULL,
+  engine_model varchar(100) DEFAULT NULL,
+  specification text NOT NULL,
+  material varchar(100) DEFAULT NULL,
+  weight_kg decimal(10,2) DEFAULT NULL,
+  part_image longtext,
+  drawing_file longtext,
+  vehicle_type varchar(50) DEFAULT '내연',
+  PRIMARY KEY (part_id)
 );
 ```
 **용도**: 50,000개 차량 부품 정보
-**인덱스**: part_id (PK), part_number (UNIQUE), part_name, oem_part_no (검색 성능)
+**인덱스**: 기본 키(PK) 기준 (SQL에 보조 인덱스 미정의)
 **이미지**: Base64 인코딩된 PNG/JPG 이미지 (10MB 이하)
 
 ### 2.4 SUPPLIER_PARTS (공급사별 부품)
 ```sql
-CREATE TABLE SUPPLIER_PARTS (
-  supplier_part_id INT AUTO_INCREMENT PRIMARY KEY,
-  supplier_id VARCHAR(50) NOT NULL,
-  part_id VARCHAR(50) NOT NULL,
-  unit_price DECIMAL(12,2) NOT NULL,
-  stock_qty INT DEFAULT 0,
-  lead_time_days INT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  FOREIGN KEY (supplier_id) REFERENCES SUPPLIERS(supplier_id),
-  FOREIGN KEY (part_id) REFERENCES PARTS(part_id),
-  UNIQUE KEY unique_supplier_part (supplier_id, part_id),
-  INDEX idx_part_id (part_id),
-  INDEX idx_supplier_id (supplier_id)
+CREATE TABLE supplier_parts (
+  supplier_part_id varchar(30) NOT NULL,
+  supplier_id varchar(30) NOT NULL,
+  part_id varchar(30) NOT NULL,
+  sale_price decimal(15,2) NOT NULL,
+  currency varchar(10) NOT NULL,
+  moq int NOT NULL,
+  inventory_qty int NOT NULL,
+  safety_stock int DEFAULT NULL,
+  daily_capacity int DEFAULT NULL,
+  lead_time_days int NOT NULL,
+  price_valid_until date DEFAULT NULL,
+  production_available varchar(10) DEFAULT NULL,
+  rating decimal(3,2) DEFAULT '0.00',
+  PRIMARY KEY (supplier_part_id)
 );
 ```
 **용도**: 공급사별 부품, 단가, 재고 관리
-**인덱스**: PK, UNIQUE (supplier_id + part_id), part_id, supplier_id
+**인덱스**: 기본 키(PK) 기준 (SQL에 보조 인덱스 미정의)
 
 ### 2.5 RFQ (수요 요청)
 ```sql
-CREATE TABLE RFQ (
-  rfq_id VARCHAR(50) PRIMARY KEY,
-  buyer_id VARCHAR(50) NOT NULL,
-  part_id VARCHAR(50) NOT NULL,
-  request_qty INT NOT NULL,
-  target_price DECIMAL(12,2),
-  quote_deadline DATE,
-  rfq_status VARCHAR(20) DEFAULT 'open',  -- open/closed
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  FOREIGN KEY (buyer_id) REFERENCES BUYERS(buyer_id),
-  FOREIGN KEY (part_id) REFERENCES PARTS(part_id),
-  INDEX idx_buyer_id (buyer_id),
-  INDEX idx_part_id (part_id),
-  INDEX idx_rfq_status (rfq_status)
+CREATE TABLE rfq (
+  rfq_id varchar(30) NOT NULL,
+  buyer_id varchar(30) NOT NULL,
+  part_id varchar(30) NOT NULL,
+  part_name varchar(150) NOT NULL,
+  part_number varchar(80) DEFAULT NULL,
+  request_qty int NOT NULL,
+  unit varchar(20) NOT NULL,
+  target_price decimal(15,2) DEFAULT NULL,
+  desired_delivery_date date NOT NULL,
+  delivery_location varchar(255) NOT NULL,
+  required_spec text NOT NULL,
+  drawing_file varchar(255) DEFAULT NULL,
+  spec_file varchar(255) DEFAULT NULL,
+  quality_condition text,
+  cert_requirement varchar(150) DEFAULT NULL,
+  quote_deadline date NOT NULL,
+  status varchar(30) DEFAULT 'RFQ진행',
+  vehicle_type varchar(255) DEFAULT '내연',
+  PRIMARY KEY (rfq_id)
 );
 ```
 **용도**: Buyer의 수요 요청
-**인덱스**: rfq_id (PK), buyer_id, part_id, rfq_status
+**인덱스**: 기본 키(PK) 기준 (SQL에 보조 인덱스 미정의)
 
 ### 2.6 QUOTES (견적)
 ```sql
-CREATE TABLE QUOTES (
-  quote_id VARCHAR(50) PRIMARY KEY,
-  rfq_id VARCHAR(50) NOT NULL,
-  supplier_id VARCHAR(50) NOT NULL,
-  unit_price DECIMAL(12,2) NOT NULL,
-  quantity INT NOT NULL,
-  delivery_date DATE,
-  quote_status VARCHAR(20) DEFAULT 'submitted',  -- submitted/accepted/rejected
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  FOREIGN KEY (rfq_id) REFERENCES RFQ(rfq_id),
-  FOREIGN KEY (supplier_id) REFERENCES SUPPLIERS(supplier_id),
-  INDEX idx_rfq_id (rfq_id),
-  INDEX idx_supplier_id (supplier_id),
-  INDEX idx_quote_status (quote_status)
+CREATE TABLE quotes (
+  quote_id varchar(30) NOT NULL,
+  rfq_id varchar(30) NOT NULL,
+  supplier_id varchar(30) NOT NULL,
+  quote_price decimal(15,2) NOT NULL,
+  supply_qty int NOT NULL,
+  supply_date date NOT NULL,
+  moq int DEFAULT NULL,
+  shipping_cost decimal(15,2) DEFAULT NULL,
+  payment_terms varchar(100) DEFAULT NULL,
+  valid_until date NOT NULL,
+  note text,
+  status varchar(30) DEFAULT '제출',
+  PRIMARY KEY (quote_id)
 );
 ```
 **용도**: Supplier의 견적
-**인덱스**: quote_id (PK), rfq_id, supplier_id, quote_status
+**인덱스**: 기본 키(PK) 기준 (SQL에 보조 인덱스 미정의)
 
 ### 2.7 PURCHASE_ORDERS (발주)
 ```sql
-CREATE TABLE PURCHASE_ORDERS (
-  po_id VARCHAR(50) PRIMARY KEY,
-  buyer_id VARCHAR(50) NOT NULL,
-  quote_id VARCHAR(50) NOT NULL,
-  quantity INT NOT NULL,
-  unit_price DECIMAL(12,2),
-  po_amount DECIMAL(14,2),  -- quantity * unit_price
-  po_date DATE,
-  po_status VARCHAR(20) DEFAULT 'ordered',  -- ordered/shipped/received/completed
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  FOREIGN KEY (buyer_id) REFERENCES BUYERS(buyer_id),
-  FOREIGN KEY (quote_id) REFERENCES QUOTES(quote_id),
-  INDEX idx_buyer_id (buyer_id),
-  INDEX idx_quote_id (quote_id),
-  INDEX idx_po_status (po_status)
+CREATE TABLE purchase_orders (
+  po_id varchar(30) NOT NULL,
+  buyer_id varchar(30) NOT NULL,
+  supplier_id varchar(30) NOT NULL,
+  quote_id varchar(30) NOT NULL,
+  part_id varchar(30) NOT NULL,
+  order_qty int NOT NULL,
+  unit_price decimal(15,2) NOT NULL,
+  total_amount decimal(15,2) NOT NULL,
+  requested_delivery_date date NOT NULL,
+  delivery_address varchar(255) NOT NULL,
+  payment_terms varchar(100) DEFAULT NULL,
+  note text,
+  order_status varchar(30) DEFAULT '발주',
+  PRIMARY KEY (po_id)
 );
 ```
 **용도**: Buyer의 발주
-**인덱스**: po_id (PK), buyer_id, quote_id, po_status
+**인덱스**: 기본 키(PK) 기준 (SQL에 보조 인덱스 미정의)
 
 ### 2.8 SHIPMENTS (출하)
 ```sql
-CREATE TABLE SHIPMENTS (
-  shipment_id VARCHAR(50) PRIMARY KEY,
-  supplier_id VARCHAR(50) NOT NULL,
-  po_id VARCHAR(50) NOT NULL,
-  shipment_qty INT NOT NULL,
-  shipment_date DATE,
-  shipment_address VARCHAR(255),
-  tracking_number VARCHAR(100),
-  courier_company VARCHAR(50),  -- 택배사 (대한통운, CJ대한통운 등)
-  shipment_status VARCHAR(20) DEFAULT 'pending',  -- pending/shipped/delivered
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  FOREIGN KEY (supplier_id) REFERENCES SUPPLIERS(supplier_id),
-  FOREIGN KEY (po_id) REFERENCES PURCHASE_ORDERS(po_id),
-  INDEX idx_supplier_id (supplier_id),
-  INDEX idx_po_id (po_id),
-  INDEX idx_shipment_status (shipment_status),
-  INDEX idx_tracking_number (tracking_number)
+CREATE TABLE shipments (
+  shipment_id varchar(30) NOT NULL,
+  po_id varchar(30) NOT NULL,
+  shipment_qty int NOT NULL,
+  shipment_date date NOT NULL,
+  carrier varchar(100) DEFAULT NULL,
+  tracking_no varchar(100) DEFAULT NULL,
+  eta date DEFAULT NULL,
+  shipment_status varchar(30) NOT NULL,
+  shipment_from_address varchar(255) DEFAULT NULL,
+  shipment_to_address varchar(255) DEFAULT NULL,
+  PRIMARY KEY (shipment_id)
 );
 ```
 **용도**: Supplier의 출하 정보 및 배송 추적
-**인덱스**: shipment_id (PK), supplier_id, po_id, shipment_status, tracking_number
+**인덱스**: 기본 키(PK) 기준 (SQL에 보조 인덱스 미정의)
 **배송추적**: DeliveryAPI로 tracking_number + courier_company 조합 조회
 
 ### 2.9 RECEIVINGS (입고)
 ```sql
-CREATE TABLE RECEIVINGS (
-  receiving_id VARCHAR(50) PRIMARY KEY,
-  buyer_id VARCHAR(50) NOT NULL,
-  shipment_id VARCHAR(50) NOT NULL,
-  received_qty INT NOT NULL,
-  receiving_date DATE DEFAULT CURDATE(),
-  receiving_status VARCHAR(20) DEFAULT 'received',  -- received/inspected/completed
-  memo TEXT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  FOREIGN KEY (buyer_id) REFERENCES BUYERS(buyer_id),
-  FOREIGN KEY (shipment_id) REFERENCES SHIPMENTS(shipment_id),
-  INDEX idx_buyer_id (buyer_id),
-  INDEX idx_shipment_id (shipment_id),
-  INDEX idx_receiving_status (receiving_status)
+CREATE TABLE receivings (
+  receiving_id varchar(30) NOT NULL,
+  po_id varchar(30) NOT NULL,
+  actual_receiving_date date DEFAULT NULL,
+  receiving_qty int DEFAULT NULL,
+  receiving_status varchar(30) DEFAULT NULL,
+  PRIMARY KEY (receiving_id)
 );
 ```
 **용도**: Buyer의 입고 기록
-**인덱스**: receiving_id (PK), buyer_id, shipment_id, receiving_status
+**인덱스**: 기본 키(PK) 기준 (SQL에 보조 인덱스 미정의)
 
 ### 2.10 INSPECTIONS (품질 검수)
 ```sql
-CREATE TABLE INSPECTIONS (
-  inspection_id VARCHAR(50) PRIMARY KEY,
-  receiving_id VARCHAR(50) NOT NULL,
-  shipment_id VARCHAR(50) NOT NULL,
-  inspection_result VARCHAR(20),  -- pass/fail
-  pass_qty INT DEFAULT 0,
-  fail_qty INT DEFAULT 0,
-  fail_reason TEXT,
-  inspection_date DATE DEFAULT CURDATE(),
-  inspector_name VARCHAR(50),
-  memo TEXT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  FOREIGN KEY (receiving_id) REFERENCES RECEIVINGS(receiving_id),
-  FOREIGN KEY (shipment_id) REFERENCES SHIPMENTS(shipment_id),
-  INDEX idx_receiving_id (receiving_id),
-  INDEX idx_shipment_id (shipment_id),
-  INDEX idx_inspection_result (inspection_result)
+CREATE TABLE inspections (
+  inspection_id varchar(30) NOT NULL,
+  receiving_id varchar(30) NOT NULL,
+  pass_qty int DEFAULT NULL,
+  defect_qty int DEFAULT NULL,
+  inspection_result varchar(30) DEFAULT NULL,
+  inspection_note text,
+  PRIMARY KEY (inspection_id)
 );
 ```
 **용도**: 입고된 부품의 품질 검수
-**인덱스**: inspection_id (PK), receiving_id, shipment_id, inspection_result
+**인덱스**: 기본 키(PK) 기준 (SQL에 보조 인덱스 미정의)
 
 ### 2.11 SUPPLIER_RATINGS (협력사 평가)
 ```sql
-CREATE TABLE SUPPLIER_RATINGS (
-  rating_id VARCHAR(50) PRIMARY KEY,
-  supplier_id VARCHAR(50) NOT NULL,
-  buyer_id VARCHAR(50),
-  quality_score INT,  -- 1~5 또는 0~100
-  delivery_score INT,
-  price_score INT,
-  cooperation_score INT,
-  rating_date DATE DEFAULT CURDATE(),
-  grade VARCHAR(10),  -- A/B/C/D
-  memo TEXT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  FOREIGN KEY (supplier_id) REFERENCES SUPPLIERS(supplier_id),
-  FOREIGN KEY (buyer_id) REFERENCES BUYERS(buyer_id),
-  INDEX idx_supplier_id (supplier_id),
-  INDEX idx_buyer_id (buyer_id),
-  INDEX idx_rating_date (rating_date)
+CREATE TABLE supplier_ratings (
+  rating_id varchar(30) NOT NULL,
+  buyer_id varchar(30) DEFAULT NULL,
+  supplier_id varchar(30) DEFAULT NULL,
+  po_id varchar(30) DEFAULT NULL,
+  price_score decimal(3,2) DEFAULT NULL,
+  quality_score decimal(3,2) DEFAULT NULL,
+  delivery_score decimal(3,2) DEFAULT NULL,
+  response_score decimal(3,2) DEFAULT NULL,
+  overall_score decimal(3,2) DEFAULT NULL,
+  comment text,
+  rating_status varchar(30) DEFAULT '진행중',
+  PRIMARY KEY (rating_id)
 );
 ```
 **용도**: 협력사 평가 기록
-**인덱스**: rating_id (PK), supplier_id, buyer_id, rating_date
+**인덱스**: 기본 키(PK) 기준 (SQL에 보조 인덱스 미정의)
 **등급**: 평균점수 기반 (90~100=A, 80~89=B, 70~79=C, 60~69=D)
 
 ### 2.12 CLAIMS (클레임)
 ```sql
-CREATE TABLE CLAIMS (
-  claim_id VARCHAR(50) PRIMARY KEY,
-  buyer_id VARCHAR(50) NOT NULL,
-  po_id VARCHAR(50) NOT NULL,
-  claim_reason VARCHAR(255),
-  claim_amount DECIMAL(14,2),
-  claim_status VARCHAR(20) DEFAULT 'open',  -- open/processing/resolved/closed
-  response_memo TEXT,
-  claim_date DATE DEFAULT CURDATE(),
-  resolution_date DATE,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  FOREIGN KEY (buyer_id) REFERENCES BUYERS(buyer_id),
-  FOREIGN KEY (po_id) REFERENCES PURCHASE_ORDERS(po_id),
-  INDEX idx_buyer_id (buyer_id),
-  INDEX idx_po_id (po_id),
-  INDEX idx_claim_status (claim_status),
-  INDEX idx_claim_date (claim_date)
+CREATE TABLE claims (
+  claim_id varchar(30) NOT NULL,
+  po_id varchar(30) DEFAULT NULL,
+  supplier_id varchar(30) DEFAULT NULL,
+  claim_type varchar(50) DEFAULT NULL,
+  claim_content text,
+  claim_status varchar(30) DEFAULT NULL,
+  created_date date DEFAULT NULL,
+  supplier_response text,
+  response_date date DEFAULT NULL,
+  response_status varchar(30) DEFAULT NULL,
+  buyer_id varchar(30) DEFAULT NULL,
+  PRIMARY KEY (claim_id)
 );
 ```
 **용도**: Buyer의 클레임 접수 및 처리
-**인덱스**: claim_id (PK), buyer_id, po_id, claim_status, claim_date
+**인덱스**: 기본 키(PK) 기준 (SQL에 보조 인덱스 미정의)
 
 ---
 

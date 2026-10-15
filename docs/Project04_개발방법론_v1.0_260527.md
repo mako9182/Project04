@@ -91,7 +91,7 @@
 **활동**:
 1. 환경 구성 (Tomcat, MySQL)
 2. DB 초기화 (initDb.jsp)
-3. JSP 페이지 개발 (29개)
+3. JSP 페이지 개발 (59개)
 4. 비즈니스 로직 구현
 5. API 통합 (DeliveryAPI, Directions API)
 6. 테스트 및 디버깅
@@ -102,8 +102,8 @@
 - 메인 브랜치에 병합
 
 **산출물**:
-- 29개 JSP 파일
-- DBUtil.java (DB 유틸)
+- 59개 JSP 파일
+- db.jsp (DB 연결 공통 함수)
 - CSS 스타일시트
 
 ### 2.4 검수 (Phase 4) 🔨 예정
@@ -141,7 +141,7 @@ main (프로덕션)
 ```
 feat: 배송 추적 기능 추가
 fix: 범례 표시 오류 수정
-refactor: DBUtil 클래스 정리
+refactor: db.jsp 연결 함수 정리
 docs: 설계 문서 업데이트
 test: 배송 추적 테스트 추가
 ```

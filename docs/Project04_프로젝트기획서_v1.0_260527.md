@@ -94,7 +94,7 @@
 
 ### 3.2 진행 중인 기능 (🔨 구현 진행)
 - 배송 추적 기능 테스트 및 검증
-- 클레임 관리 (부분 구현)
+- 클레임 관리 (등록·응답·상태 관리 구현, 판정 고도화는 향후)
 
 ### 3.3 향후 계획 (📋 예정)
 - partSearch.jsp에 썸네일 표시
@@ -124,15 +124,15 @@
 | 1 | BUYERS | 구매업체 정보 | buyer_id, company_name, manager_name, email, phone |
 | 2 | SUPPLIERS | 공급업체 정보 | supplier_id, company_name, business_no, email, phone |
 | 3 | PARTS | 부품 마스터 | part_id, part_number, oem_part_no, part_name, specification, part_image |
-| 4 | SUPPLIER_PARTS | 공급사별 부품 | supplier_id, part_id, unit_price, stock_qty |
+| 4 | SUPPLIER_PARTS | 공급사별 부품 | supplier_id, part_id, sale_price, moq, inventory_qty, lead_time_days |
 | 5 | RFQ | 수요 요청 | rfq_id, buyer_id, part_id, request_qty, target_price, quote_deadline |
-| 6 | QUOTES | 견적 | quote_id, supplier_id, rfq_id, unit_price, delivery_date, quantity |
-| 7 | PURCHASE_ORDERS | 발주 | po_id, buyer_id, quote_id, quantity, po_amount, po_date |
-| 8 | SHIPMENTS | 출하 | shipment_id, supplier_id, po_id, shipment_qty, shipment_date, shipment_address |
-| 9 | RECEIVINGS | 입고 | receiving_id, buyer_id, shipment_id, received_qty, receiving_date |
-| 10 | INSPECTIONS | 검수 | inspection_id, receiving_id, shipment_id, inspection_result, pass_qty, fail_qty |
-| 11 | SUPPLIER_RATINGS | 공급사 평가 | rating_id, supplier_id, rating_score, quality_grade, delivery_performance |
-| 12 | CLAIMS | 클레임 | claim_id, buyer_id, po_id, claim_reason, claim_amount, claim_date |
+| 6 | QUOTES | 견적 | quote_id, rfq_id, supplier_id, quote_price, supply_qty, supply_date, valid_until, status |
+| 7 | PURCHASE_ORDERS | 발주 | po_id, buyer_id, supplier_id, quote_id, part_id, order_qty, unit_price, total_amount, order_status |
+| 8 | SHIPMENTS | 출하 | shipment_id, po_id, shipment_qty, shipment_date, carrier, tracking_no, shipment_status |
+| 9 | RECEIVINGS | 입고 | receiving_id, po_id, actual_receiving_date, receiving_qty, receiving_status |
+| 10 | INSPECTIONS | 검수 | inspection_id, receiving_id, pass_qty, defect_qty, inspection_result, inspection_note |
+| 11 | SUPPLIER_RATINGS | 공급사 평가 | rating_id, buyer_id, supplier_id, po_id, price_score, quality_score, delivery_score, response_score, overall_score, rating_status |
+| 12 | CLAIMS | 클레임 | claim_id, buyer_id, po_id, supplier_id, claim_type, claim_content, claim_status, created_date |
 
 ### 5.2 데이터 흐름
 ```
@@ -173,7 +173,7 @@ SUPPLIER_RATINGS (협력사 평가)
 │  - 평가 점수 계산                    │
 ├─────────────────────────────────────┤
 │  Persistence (DB 접근)              │
-│  - DBUtil.java (Connection 관리)    │
+│  - db.jsp (getConnection 공통 함수) │
 │  - PreparedStatement (보안)          │
 ├─────────────────────────────────────┤
 │  Data (MySQL Database)              │
@@ -181,7 +181,7 @@ SUPPLIER_RATINGS (협력사 평가)
 └─────────────────────────────────────┘
 ```
 
-### 6.2 JSP 파일 구성 (29개)
+### 6.2 JSP 파일 구성 (59개)
 **공통**: header.jsp, style.css
 **Buyer (파란색)**: buyerDashboard, buyerHeader, partSearch, rfq, quoteCompare, purchaseOrder, receiving, inspection, claim, rating (10개)
 **Supplier (녹색)**: supplierDashboard, supplierHeader, supplierPart, supplierQuoteList, supplierRfqList, supplierOrderList, shipmentDetail (7개)
