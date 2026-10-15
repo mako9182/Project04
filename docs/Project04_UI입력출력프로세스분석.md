@@ -1,319 +1,372 @@
 # 자동차 부품 B2B Open Market - UI 입력-프로세스-출력 분석
 
-**작성일**: 2026-10-06 (최종 업데이트)
-**목적**: 자동차 부품 B2B Open Market 프로젝트의 UI 입력, 프로세스, 출력 요소 및 데이터베이스 테이블 관계 분석
+**파일 위치**: `docs/Project04_UI입력출력프로세스분석.md`
+**작성일**: 2026-10-15
+**버전**: v1.1
+**설명**: 현재 Project04 JSP 화면별 입력 필드, 처리 방식, 출력, 사용 테이블 정리 (Buyer/Supplier 구조)
 
 ---
 
-## 1. 인증 관리 UI
+## 확인 기준
 
-### 1.1 login.jsp - 로그인
-
-| 항목 | 내용 |
-|------|------|
-| **입력** | user_id (VARCHAR), password (VARCHAR) |
-| **프로세스** | 1. users 테이블에서 user_id 조회<br>2. 비밀번호 검증 (bcrypt 해싱)<br>3. 세션 생성 (user_id, role, company_id)<br>4. KPI 조회 (실시간 대시보드 데이터) |
-| **출력** | 세션 정보, 로그인 성공/실패 메시지, KPI 위젯 표시 |
-| **관련 테이블** | users |
-| **관계** | - (단일 테이블 조회) |
+- 입력 필드는 각 JSP의 `name=` 속성을 기준으로 적었습니다.
+- 사용 테이블은 각 JSP의 SQL 문을 기준으로 적었습니다.
+- 확인하지 못한 항목은 각 절에 "확인 필요"로 표시했습니다.
 
 ---
 
-### 1.2 signup.jsp - 회원가입
+## 1. 인증 UI
 
+### 1.1 portal.jsp - 역할 선택
 | 항목 | 내용 |
-|------|------|
-| **입력** | user_id, password, user_name, email, company_name, biz_no, role (admin/vendor/scm) |
-| **프로세스** | 1. 입력값 검증<br>2. role에 따른 승인 프로세스 설정 (이중/삼중 승인)<br>3. users 테이블 INSERT (status='PENDING')<br>4. vendors 테이블 INSERT (신규 협력사 경우)<br>5. 승인 대기 알림 |
-| **출력** | 가입 완료 메시지, 승인 대기 상태, 가입 확인 이메일 |
-| **관련 테이블** | users, vendors |
-| **관계** | users (N) : vendors (1) - company_id 외래키 |
+|---|---|
+| **입력** | 없음 |
+| **프로세스** | Buyer / Supplier 선택 후 해당 로그인 화면으로 이동 |
+| **출력** | buyerLogin.jsp 또는 supplierLogin.jsp 이동 |
+
+### 1.2 buyerLogin.jsp / supplierLogin.jsp - 로그인
+| 항목 | 내용 |
+|---|---|
+| **입력** | id, password, role (role은 buyer 또는 supplier로 고정) |
+| **프로세스** | loginProcess.jsp에서 역할에 따라 buyers 또는 suppliers 테이블의 password를 PreparedStatement로 조회하고, 일치하면 세션에 role, id 저장. 비밀번호는 평문 비교 |
+| **출력** | 성공 시 buyerDashboard.jsp 또는 supplierDashboard.jsp로 이동, 실패 시 로그인 화면으로 복귀 (error 파라미터) |
+| **관련 테이블** | buyers, suppliers |
+
+### 1.3 signup.jsp / signupProcess.jsp - 회원가입
+| 항목 | 내용 |
+|---|---|
+| **입력** | id, password, password_confirm, company_name, business_no, representative, manager_name, department, phone, email, address, company_intro, homepage, role (공급사는 certifications 추가) |
+| **프로세스** | 아이디 중복 확인(COUNT), 역할에 따라 buyers 또는 suppliers에 INSERT |
+| **출력** | 가입 완료 후 로그인 화면으로 이동 |
+| **관련 테이블** | buyers, suppliers |
 
 ---
 
-## 2. 발주 관리 UI
+## 2. Buyer(구매사) 화면
 
-### 2.1 bidReg.jsp - 발주 등록
-
+### 2.1 buyerDashboard.jsp - 대시보드
 | 항목 | 내용 |
-|------|------|
-| **입력** | title, budget, deadline, part_name (자동완성), quantity, material, spec, files (다중 이미지, 최대 5MB) |
-| **프로세스** | 1. 권한 검사 (Admin만 접근)<br>2. 부품명 입력 시 parts_db LIKE/FULLTEXT 검색 (AJAX)<br>3. 부품정보 자동 채우기<br>4. 이미지 파일 검증 및 BLOB 변환<br>5. bids 테이블 INSERT (status='OPEN')<br>6. bid_images 테이블 INSERT (다중) |
-| **출력** | 발주 ID, 생성 일시, 성공 메시지, bidList.jsp 리다이렉트 |
-| **관련 테이블** | bids, bid_images, parts_db, users |
-| **관계** | bids (1) : bid_images (N)<br>bids (N) : parts_db (부품 검색)<br>users → bids (creator_id 외래키, 1:N) |
+|---|---|
+| **입력** | 없음 (세션의 사용자 ID 사용) |
+| **프로세스** | rfq, quotes, purchase_orders, receivings, shipments, claims, parts에서 KPI 집계 |
+| **출력** | KPI 카드(진행 중 RFQ, 접수된 견적, 진행 중 발주, 입고 대기, 미결 클레임), 최근 거래 목록 |
+| **관련 테이블** | rfq, quotes, purchase_orders, receivings, shipments, claims, parts |
+| **주의** | 세션 사용자 ID를 SQL 문자열에 직접 이어 붙임. PreparedStatement 적용 필요 (점검 중) |
+
+### 2.2 partSearch.jsp - 부품 통합검색
+| 항목 | 내용 |
+|---|---|
+| **입력** | q (검색어: 부품명, Part No., OEM No.), price (최대 가격), lead (최대 리드타임) |
+| **프로세스** | parts와 supplier_parts 조건 검색 |
+| **출력** | Part No., OEM No., 부품명, 카테고리, 차량 유형, 공급업체 수 |
+| **관련 테이블** | parts, supplier_parts |
+
+### 2.3 partDetail.jsp - 부품 상세
+| 항목 | 내용 |
+|---|---|
+| **입력** | part_id (URL 파라미터) |
+| **프로세스** | 부품 정보와 공급사별 판매 조건 조회 |
+| **출력** | 부품 상세 정보, 공급사별 가격 비교 |
+| **관련 테이블** | parts, supplier_parts, suppliers |
+
+### 2.4 rfq.jsp - RFQ 작성
+| 항목 | 내용 |
+|---|---|
+| **입력** | part_id, part_name, part_number, request_qty, unit, target_price, desired_delivery_date, delivery_location, required_spec, quote_deadline, vehicle_types |
+| **프로세스** | 로그인한 Buyer ID와 함께 rfq에 INSERT |
+| **출력** | 등록 완료 메시지, buyerRfqList.jsp 이동 |
+| **관련 테이블** | rfq (화면에서 quotes, suppliers도 조회) |
+| **확인 필요** | 폼 필드명 vehicle_types와 rfq 테이블 컬럼명 vehicle_type이 다름. 코드에서 매핑 여부 확인 필요 |
+
+### 2.5 buyerRfqList.jsp - RFQ 현황
+| 항목 | 내용 |
+|---|---|
+| **입력** | 없음 |
+| **프로세스** | 로그인한 Buyer의 RFQ 목록 조회 |
+| **출력** | RFQ ID, 부품명, 요청 수량, 견적 건수, 상태, 예상 진행 |
+| **관련 테이블** | rfq |
+
+### 2.6 rfqQuoteCompare.jsp - RFQ별 견적 비교
+| 항목 | 내용 |
+|---|---|
+| **입력** | rfq_id (URL 파라미터) |
+| **프로세스** | RFQ 정보와 해당 RFQ의 견적 목록 조회 |
+| **출력** | 공급사별 단가, 공급 수량, 공급일, MOQ, 배송비 비교 |
+| **관련 테이블** | rfq, quotes, suppliers, parts, supplier_parts |
+
+### 2.7 quoteCompare.jsp - 견적 비교
+| 항목 | 내용 |
+|---|---|
+| **입력** | RFQ 선택 |
+| **프로세스** | RFQ별 견적 목록 조회 |
+| **출력** | 견적 목록 비교 표 |
+| **관련 테이블** | rfq, quotes, parts |
+
+### 2.8 purchaseOrder.jsp - 발주 작성
+| 항목 | 내용 |
+|---|---|
+| **입력** | quote_id, supplier_id, part_id, order_qty, unit_price, total_amount, requested_delivery_date, delivery_address, payment_terms, note, order_status |
+| **프로세스** | 선택한 견적 정보를 기반으로 purchase_orders에 INSERT |
+| **출력** | 발주 완료 메시지, buyerPoList.jsp 이동 |
+| **관련 테이블** | purchase_orders (화면에서 quotes, rfq, shipments도 조회) |
+| **확인 필요** | total_amount 계산 위치(화면 스크립트 또는 서버)는 코드에서 추가 확인 필요 |
+
+### 2.9 buyerPoList.jsp - 발주 현황
+| 항목 | 내용 |
+|---|---|
+| **입력** | 없음 |
+| **프로세스** | 로그인한 Buyer의 발주 목록 조회 |
+| **출력** | 발주 목록, 발주 상태 |
+| **관련 테이블** | purchase_orders |
 
 ---
 
-### 2.2 bidList.jsp - 발주 목록 조회
+## 3. Supplier(공급사) 화면
 
+### 3.1 supplierDashboard.jsp - 대시보드
 | 항목 | 내용 |
-|------|------|
-| **입력** | 필터 (상태), 검색어, 정렬 (최신순/예산순) |
-| **프로세스** | 1. 권한 검사 (역할별로 표시 범위 다름)<br>2. bids 테이블 조회 (WHERE 조건 적용)<br>3. 페이지네이션 (20건/페이지)<br>4. 각 발주별 입찰 건수 조회 (bid_applications COUNT)<br>5. 배송 현황 조회 (deliveries 상태) |
-| **출력** | 발주 목록 (발주명, 부품, 수량, 상태, 입찰 건수), 페이지 네이션, 통계 |
-| **관련 테이블** | bids, bid_applications, deliveries |
-| **관계** | bids (1) : bid_applications (N)<br>bids (1) : deliveries (N) |
+|---|---|
+| **입력** | 없음 (세션의 사용자 ID 사용) |
+| **프로세스** | quotes, purchase_orders, shipments, rfq, supplier_ratings, parts에서 KPI 집계 |
+| **출력** | 견적 건수, 수주 건수, 출하 건수, 평균 평점, 최근 거래 목록 |
+| **관련 테이블** | quotes, purchase_orders, shipments, rfq, supplier_ratings, parts |
+| **주의** | 세션 사용자 ID를 SQL 문자열에 직접 이어 붙임. PreparedStatement 적용 필요 (점검 중) |
+
+### 3.2 part.jsp - 신규 부품 등록
+| 항목 | 내용 |
+|---|---|
+| **입력** | part_number, part_name, oem_part_no, category, sub_category, vehicle_maker, vehicle_model, model_year, engine_model, vehicle_types, specification, material, weight_kg, part_image, drawing_file, sale_price, currency, moq, inventory_qty, safety_stock, daily_capacity, lead_time_days, price_valid_until, production_available, rating |
+| **프로세스** | parts와 supplier_parts에 INSERT |
+| **출력** | 등록 완료 메시지 |
+| **관련 테이블** | parts, supplier_parts |
+| **확인 필요** | vehicle_types 폼 필드와 vehicle_type 컬럼명 차이 확인 필요. rating 필드의 용도 확인 필요 |
+
+### 3.3 supplierPartEdit.jsp - 등록 부품 수정
+| 항목 | 내용 |
+|---|---|
+| **입력** | part.jsp와 같은 필드 + part_id, supplier_part_id, 유지할 이미지/도면 인덱스 (keptImageIndexes, keptDrawingIndexes) |
+| **프로세스** | parts, supplier_parts UPDATE. 이미지와 도면은 Base64로 변환 후 저장 |
+| **출력** | 수정 완료 메시지, supplierParts.jsp 이동 |
+| **관련 테이블** | parts, supplier_parts |
+
+### 3.4 supplierParts.jsp / supplierPart.jsp / supplierPartDetail.jsp - 등록 부품 목록·상세
+| 항목 | 내용 |
+|---|---|
+| **입력** | 없음 (상세는 part_id URL 파라미터) |
+| **프로세스** | 로그인한 Supplier가 등록한 부품 목록과 상세 조회 |
+| **출력** | 부품 목록, 상세 화면(읽기 전용) |
+| **관련 테이블** | parts, supplier_parts, suppliers |
+| **확인 필요** | supplierParts.jsp와 supplierPart.jsp의 역할 차이 확인 필요 (두 파일 모두 메뉴에서 연결됨) |
+
+### 3.5 supplierRfqList.jsp - RFQ 접수
+| 항목 | 내용 |
+|---|---|
+| **입력** | 없음 |
+| **프로세스** | 취급 부품에 대해 접수된 RFQ 목록 조회 |
+| **출력** | RFQ 목록, 견적 작성 화면 이동 |
+| **관련 테이블** | rfq, quotes |
+
+### 3.6 quote.jsp - 견적 작성
+| 항목 | 내용 |
+|---|---|
+| **입력** | form_mode, rfq_id, quote_id, supplier_id, quote_price, supply_qty, supply_date, moq, shipping_cost, payment_terms, valid_until, note |
+| **프로세스** | 견적 INSERT (form_mode에 따라 신규/수정 구분) |
+| **출력** | 견적 제출 완료 메시지, supplierQuoteList.jsp 이동 |
+| **관련 테이블** | quotes (화면에서 rfq, parts도 조회) |
+
+### 3.7 supplierQuoteList.jsp - 견적 현황
+| 항목 | 내용 |
+|---|---|
+| **입력** | 없음 |
+| **프로세스** | 제출한 견적과 수주 여부 조회 |
+| **출력** | 견적 목록, 상태 |
+| **관련 테이블** | quotes, purchase_orders |
+
+### 3.8 supplierOrderList.jsp / supplierOrderDetail.jsp - 수주 현황·상세
+| 항목 | 내용 |
+|---|---|
+| **입력** | 없음 (상세는 PO ID URL 파라미터) |
+| **프로세스** | 수주된 발주 목록과 상세 조회 |
+| **출력** | 수주 목록, 발주 상세 (발주자, 부품, 수량, 금액) |
+| **관련 테이블** | purchase_orders, quotes, buyers, parts |
+
+### 3.9 shipment.jsp - 출하 등록
+| 항목 | 내용 |
+|---|---|
+| **입력** | po_id, shipment_qty, shipment_date, carrier (택배사 선택), carrier_custom (직접 입력), tracking_no, eta, shipment_status, shipment_from_address, shipment_to_address |
+| **프로세스** | shipments에 INSERT |
+| **출력** | 출하 등록 완료 메시지 |
+| **관련 테이블** | shipments (화면에서 purchase_orders, receivings, buyers, suppliers도 조회) |
+
+### 3.10 shipmentDetail.jsp - 출하 상세·배송 추적
+| 항목 | 내용 |
+|---|---|
+| **입력** | shipment_id (URL 파라미터). 배송 조회 버튼 입력: 송장번호, 택배사 |
+| **프로세스** | 출하 정보 조회 후 DeliveryAPI로 배송 상태 조회, Naver Maps Directions로 경로 조회 |
+| **출력** | 배송 이벤트 표(상태, 시간, 위치, 메모), 지도(경로, 마커, 범례) |
+| **관련 테이블** | shipments, purchase_orders, parts, buyers, suppliers |
+| **외부 API** | DeliveryAPI(배송 조회), Naver Maps(지도·경로). 키는 .env에서 읽음 |
+
+### 3.11 supplierShipmentList.jsp - 출하 현황
+| 항목 | 내용 |
+|---|---|
+| **입력** | 없음 |
+| **프로세스** | 출하 목록 조회 |
+| **출력** | 출하 목록, 상태 |
+| **관련 테이블** | shipments, purchase_orders |
 
 ---
 
-## 3. 입찰 관리 UI
+## 4. 입고·검수 UI (Buyer)
 
-### 3.1 bidItemReg.jsp - 입찰 신청
-
+### 4.1 receivingList.jsp - 입고 목록
 | 항목 | 내용 |
-|------|------|
-| **입력** | bid_id (숨겨진), vendor_id, quote_price, production_capacity, lead_time, moq, transport_cost |
-| **프로세스** | 1. 권한 검사 (Vendor만)<br>2. 발주 마감일 확인<br>3. 입력값 검증<br>4. 협력사 과거 데이터 조회 (evaluations)<br>5. 위험도 자동 평가:<br>   - delay_risk = 배송 지연률<br>   - defect_rate = 불량률<br>   - risk_grade = (delay_risk + defect_rate)/2<br>6. 협력사 인증 현황 조회 (bid_certifications)<br>7. bid_applications INSERT<br>8. bid_certifications INSERT |
-| **출력** | 입찰 ID, 제출 일시, 위험도 등급 (Low/Medium/High), 성공 메시지 |
-| **관련 테이블** | bid_applications, bid_certifications, evaluations, vendors, bids |
-| **관계** | bid_applications (N:1) → bids<br>bid_applications (N:1) → vendors<br>bid_certifications (1:1) → bid_applications<br>evaluations (N:1) → vendors |
+|---|---|
+| **입력** | 없음 |
+| **프로세스** | 발주별 입고 기록 조회 |
+| **출력** | 입고 목록 (발주 ID, 입고 수량, 상태) |
+| **관련 테이블** | purchase_orders, receivings |
+
+### 4.2 receiving.jsp - 입고 등록
+| 항목 | 내용 |
+|---|---|
+| **입력** | po_id, actual_receiving_date, receiving_qty, receiving_status |
+| **프로세스** | receivings에 INSERT |
+| **출력** | 입고 등록 완료 메시지 |
+| **관련 테이블** | receivings (화면에서 purchase_orders, shipments, inspections도 조회) |
+
+### 4.3 receivingDetail.jsp - 입고 상세·배송 추적
+| 항목 | 내용 |
+|---|---|
+| **입력** | receiving_id (URL 파라미터). 배송 조회 버튼 입력: 송장번호, 택배사 |
+| **프로세스** | shipmentDetail.jsp와 같은 배송 추적 기능 |
+| **출력** | 배송 이벤트 표, 지도(경로, 마커, 범례) |
+| **관련 테이블** | receivings, shipments, purchase_orders, parts, suppliers |
+| **외부 API** | DeliveryAPI, Naver Maps (주소 좌표 변환은 서버 프록시 apiAction=geocode 경유) |
+
+### 4.4 inspection.jsp - 검수 입력
+| 항목 | 내용 |
+|---|---|
+| **입력** | receiving_id, inspection_result, pass_qty, defect_qty, inspection_note |
+| **프로세스** | inspections에 INSERT |
+| **출력** | 검수 결과 저장 완료 메시지 |
+| **관련 테이블** | inspections (화면에서 receivings, purchase_orders도 조회) |
+
+### 4.5 inspectionList.jsp - 검수 목록
+| 항목 | 내용 |
+|---|---|
+| **입력** | 없음 |
+| **프로세스** | 검수 기록 조회 |
+| **출력** | 검수 목록 (입고 ID, 합격 수량, 불량 수량, 결과) |
+| **관련 테이블** | inspections, receivings, purchase_orders |
 
 ---
 
-### 3.2 bidApproval.jsp - 입찰 승인
+## 5. 평가·클레임 UI
 
+### 5.1 rating.jsp - 협력사 평가 입력 (Buyer)
 | 항목 | 내용 |
-|------|------|
-| **입력** | bid_id, 선택한 app_id (협력사), 선택 사유 (체크박스), 상세 설명 (텍스트) |
-| **프로세스** | 1. 권한 검사 (SCM만)<br>2. 발주별 모든 입찰 조회 (bid_applications)<br>3. 각 입찰의 협력사 정보 조회 (vendors)<br>4. GA 알고리즘 실행 (선택):<br>   - 최적 협력사 추천 (점수 표시)<br>5. 최종 협력사 선택<br>6. bid_applications 상태 변경 (APPROVED/REJECTED)<br>7. bid_selection_reasons INSERT (선택 사유)<br>8. deliveries AUTO INSERT (배송 생성)<br>9. bids 상태 변경 (CLOSED) |
-| **출력** | 승인 결과, 배송 ID, 정산 예정액, 성공 메시지 |
-| **관련 테이블** | bid_applications, bid_selection_reasons, deliveries, vendors, evaluations, bids |
-| **관계** | bid_applications (1:1) → bid_selection_reasons<br>bid_applications (1:1) → deliveries<br>bid_applications (N:1) → vendors<br>deliveries (N:1) → vendors |
+|---|---|
+| **입력** | po_id, supplier_id, price_score, quality_score, delivery_score, response_score, overall_score, comment |
+| **프로세스** | supplier_ratings에 INSERT |
+| **출력** | 평가 저장 완료 메시지 |
+| **관련 테이블** | supplier_ratings |
+| **확인 필요** | overall_score를 입력 필드로 받는지, 항목 점수로 계산하는지 확인 필요 |
+
+### 5.2 ratingList.jsp - 평가 목록 (Buyer) / supplierRatingList.jsp, supplierRatingDetail.jsp - 받은 평가 (Supplier)
+| 항목 | 내용 |
+|---|---|
+| **입력** | 없음 |
+| **프로세스** | 평가 목록과 상세 조회 |
+| **출력** | 평가 목록, 항목별 점수, 코멘트 |
+| **관련 테이블** | supplier_ratings, suppliers |
+
+### 5.3 rating_ex.jsp - 평가 보조 화면
+| 항목 | 내용 |
+|---|---|
+| **확인 필요** | 화면 용도 확인 필요 (supplier_ratings 저장 처리를 포함) |
+
+### 5.4 claim.jsp - 클레임 등록 (Buyer)
+| 항목 | 내용 |
+|---|---|
+| **입력** | po_id, supplier_id, claim_type, claim_content, created_date |
+| **프로세스** | claims에 INSERT |
+| **출력** | 클레임 등록 완료 메시지, claimList.jsp 이동 |
+| **관련 테이블** | claims (화면에서 purchase_orders, quotes도 조회) |
+
+### 5.5 claimList.jsp - 클레임 목록 (Buyer)
+| 항목 | 내용 |
+|---|---|
+| **입력** | 상태 변경 값 (claim_status), 삭제 요청 (action=delete) |
+| **프로세스** | claims 조회, 상태 UPDATE, 삭제 |
+| **출력** | 클레임 목록 (발주 ID, 공급사, 유형, 상태) |
+| **관련 테이블** | claims, purchase_orders, suppliers |
+
+### 5.6 supplierClaimList.jsp / supplierClaimDetail.jsp - 클레임 응답 (Supplier)
+| 항목 | 내용 |
+|---|---|
+| **입력** | supplier_response, response_date, response_status |
+| **프로세스** | 받은 클레임 목록과 상세 조회, claims UPDATE로 응답 저장 |
+| **출력** | 응답 저장 완료 메시지 |
+| **관련 테이블** | claims |
 
 ---
 
-## 4. 배송 관리 UI
+## 6. 관리 도구 UI
 
-### 4.1 delivery.jsp - 배송 추적
-
+### 6.1 init.jsp - DB 생성
 | 항목 | 내용 |
-|------|------|
-| **입력** | delivery_id (URL 파라미터), status 업데이트 (Vendor), 위치 정보 |
-| **프로세스** | 1. 권한 검사 (자신의 배송만)<br>2. deliveries 테이블 조회<br>3. 협력사/부품 정보 조회 (vendors, parts)<br>4. Naver Maps API 호출:<br>   - 출발지/도착지 좌표 전송<br>   - 경로, 거리, 시간 응답<br>   - API 오류 시: 직선거리 + 예상 시간 계산<br>5. 배송 상태 업데이트 (SCHEDULED → IN_TRANSIT → DELIVERED)<br>6. deliveries 테이블 UPDATE |
-| **출력** | Naver Maps 지도, 배송 경로 (거리, 예상시간), 배송 단계별 상태, 현재 위치 표시 |
-| **관련 테이블** | deliveries, vendors, parts, settlements (배송완료 시) |
-| **관계** | deliveries (N:1) → vendors<br>deliveries (N:1) → parts<br>deliveries (1:1) → settlements |
+|---|---|
+| **입력** | action (create: DB 생성, execute: SQL 파일 import) |
+| **프로세스** | create: CREATE DATABASE 후 `Project04/DB`의 autoparts_b2b_*.sql에서 CREATE TABLE 실행. execute: 같은 파일들을 mysql 명령으로 import |
+| **출력** | 생성·import 결과 목록 |
+| **관련 테이블** | 12개 테이블 전체 |
 
----
-
-### 4.2 deliveryList.jsp - 배송 목록
-
+### 6.2 initDb.jsp / resetDb.jsp - 거래 데이터 초기화
 | 항목 | 내용 |
-|------|------|
-| **입력** | 필터 (상태), 협력사, 기간 |
-| **프로세스** | 1. 권한 검사 (역할별로 표시 범위 다름)<br>2. deliveries 테이블 조회<br>3. 배송 상태별 COUNT (통계)<br>4. 지연 배송 감지 (예상 도착일 > 현재)<br>5. 협력사 정보 JOIN (vendors) |
-| **출력** | 배송 목록 (배송번호, 부품명, 협력사, 상태), 통계 (완료/진행중/지연), 페이지네이션 |
-| **관련 테이블** | deliveries, vendors, parts, bids |
-| **관계** | deliveries (N:1) → vendors<br>deliveries (N:1) → parts<br>bids → deliveries (배송 기반) |
+|---|---|
+| **입력** | mode (full: 회사 계정 포함 삭제, progress: 거래 데이터만 삭제) |
+| **프로세스** | 거래 테이블 DELETE (외래키가 없어 순서는 관례 기준) |
+| **출력** | 초기화 결과 메시지 |
+| **관련 테이블** | 거래 테이블 전체, full 모드에서 buyers, suppliers |
 
----
-
-## 5. 협력사 관리 UI
-
-### 5.1 vendorList.jsp - 협력사 목록
-
+### 6.3 importParts.jsp - 부품 일괄 import
 | 항목 | 내용 |
-|------|------|
-| **입력** | 검색어 (협력사명), 정렬 (신용등급/입찰건수) |
-| **프로세스** | 1. vendors 테이블 조회<br>2. 각 협력사별 입찰 건수 COUNT (bid_applications)<br>3. 각 협력사별 최신 평가 점수 조회 (evaluations)<br>4. 검색/정렬 적용<br>5. 페이지네이션 |
-| **출력** | 협력사 목록 (회사명, 신용등급, 입찰건수, 평가점수, 등급), 페이지네이션 |
-| **관련 테이블** | vendors, bid_applications, evaluations |
-| **관계** | vendors (1) : bid_applications (N)<br>vendors (1) : evaluations (N) |
-
----
-
-### 5.2 vendorDetail.jsp - 협력사 상세정보
-
-| 항목 | 내용 |
-|------|------|
-| **입력** | vendor_id (URL 파라미터) |
-| **프로세스** | 1. vendors 테이블 조회 (기본 정보)<br>2. 최신 평가 조회 (evaluations)<br>3. 입찰 이력 조회 (bid_applications - 최근 5건)<br>4. 인증 현황 조회 (bid_certifications)<br>5. 배송 현황 조회 (deliveries - 최근 현황)<br>6. 협력사 사용자 조회 (users - company_id 기반) |
-| **출력** | 협력사 정보, 평가 현황, 입찰 이력, 인증서, 배송 실적, 담당자 연락처 |
-| **관련 테이블** | vendors, evaluations, bid_applications, bid_certifications, deliveries, users |
-| **관계** | vendors (1) : evaluations (N)<br>vendors (1) : bid_applications (N)<br>bid_applications (1) : bid_certifications (N)<br>vendors (1) : deliveries (N)<br>vendors (1) : users (N) |
-
----
-
-### 5.3 evaluationList.jsp - 협력사 평가 목록
-
-| 항목 | 내용 |
-|------|------|
-| **입력** | 평가월 (YYYY-MM), 협력사 검색 |
-| **프로세스** | 1. evaluations 테이블 조회 (해당 월)<br>2. 자동 계산된 평가 데이터 조회:<br>   - delivery_rate (납기 준수율)<br>   - quality_rate (품질 합격률)<br>   - total_score (종합 점수)<br>   - grade (등급)<br>3. 협력사명 JOIN (vendors)<br>4. 정렬 및 페이지네이션 |
-| **출력** | 평가 목록 (협력사명, 납기율, 품질율, 점수, 등급), 통계 |
-| **관련 테이블** | evaluations, vendors |
-| **관계** | evaluations (N:1) → vendors |
-
----
-
-### 5.4 evaluation.jsp - 협력사 월간 평가 상세
-
-| 항목 | 내용 |
-|------|------|
-| **입력** | vendor_id, eval_year (평가월), 추가 항목 (기술력, 의사소통 등 - 선택) |
-| **프로세스** | 1. 권한 검사 (SCM만)<br>2. 배송 데이터 집계 (deliveries):<br>   - 월간 배송 건수<br>   - 정시 도착 건수<br>   - delivery_rate = 정시/전체<br>3. 불량률 집계 (bid_applications):<br>   - 월간 납품 부품 수<br>   - 불량 부품 수<br>   - quality_rate = 합격/전체<br>4. 종합 점수 계산:<br>   - total_score = delivery_rate×0.5 + quality_rate×0.5<br>5. 등급 산정 (A+/A/B/C/D/F)<br>6. evaluations INSERT/UPDATE |
-| **출력** | 평가 상세 (납기율, 품질율, 기타 항목), 종합 점수, 등급, 저장 결과 |
-| **관련 테이블** | evaluations, deliveries, bid_applications, vendors |
-| **관계** | evaluations (1:1) → vendors<br>evaluations ← deliveries (배송 기반)<br>evaluations ← bid_applications (납품 기반) |
-
----
-
-## 6. 시스템 관리 UI
-
-### 6.1 dashboard.jsp - 메인 대시보드
-
-| 항목 | 내용 |
-|------|------|
-| **입력** | - (페이지 로드 시 자동 조회) |
-| **프로세스** | 1. 실시간 KPI 계산:<br>   - 발주 건수: SELECT COUNT FROM bids<br>   - 입찰 건수: SELECT COUNT FROM bid_applications<br>   - 배송 건수: SELECT COUNT FROM deliveries<br>   - 평가 건수: SELECT COUNT FROM evaluations<br>2. OTIF 계산 = 정시배송 / 전체배송<br>3. TCO 절감 = (목표-실제) / 목표<br>4. 협력사 수: SELECT COUNT DISTINCT vendor_id<br>5. 오차율 계산<br>6. 미읽은 공지 조회 (notice_reads)<br>7. 최근 활동 로그 조회 |
-| **출력** | KPI 카드 (발주, 입찰, 배송, 평가 건수), 성능 지표 (OTIF, TCO 절감율), 미읽은 공지 (3개), 최근 활동 |
-| **관련 테이블** | bids, bid_applications, deliveries, evaluations, vendors, notices, notice_reads |
-| **관계** | 모든 테이블 참조 (집계용) |
-
----
-
-### 6.2 notice.jsp - 공지사항
-
-| 항목 | 내용 |
-|------|------|
-| **입력** | 공지 검색, 타입 필터 (공지/경고/성공) |
-| **프로세스** | 1. notices 테이블 조회 (역할별 필터)<br>2. 최신순 정렬<br>3. 미읽음 공지 확인 (LEFT JOIN notice_reads)<br>4. 공지 상세 클릭 시 notice_reads INSERT (읽음 기록)<br>5. 공지 개수 업데이트 |
-| **출력** | 공지 목록 (제목, 날짜, 타입), 미읽음 표시, 읽음 기록, 페이지네이션 |
-| **관련 테이블** | notices, notice_reads, users |
-| **관계** | notices (1) : notice_reads (N)<br>notices (N:1) → users (created_by)<br>notice_reads (N:1) → users |
-
----
-
-### 6.3 settlement.jsp - 정산 관리
-
-| 항목 | 내용 |
-|------|------|
-| **입력** | 필터 (상태: PENDING/COMPLETED), 월 선택 |
-| **프로세스** | 1. 권한 검사 (Admin/SCM만)<br>2. settlements 테이블 조회<br>3. 배송 정보 JOIN (deliveries)<br>4. 협력사 정보 JOIN (vendors)<br>5. 상태별 통계 계산:<br>   - 총액 SUM<br>   - 완료액 SUM<br>   - 대기액 SUM<br>6. 상태 변경 (PENDING → COMPLETED) 시 UPDATE<br>7. 정산 기록 저장 |
-| **출력** | 정산 목록 (배송번호, 금액, 세금, 상태), 통계 (총액/완료/대기), 상태 변경 버튼 |
-| **관련 테이블** | settlements, deliveries, vendors, parts |
-| **관계** | settlements (1:1) → deliveries<br>deliveries (N:1) → vendors<br>deliveries (N:1) → parts |
-
----
-
-### 6.4 supplymgt.jsp - 공급 최적화 (GA)
-
-| 항목 | 내용 |
-|------|------|
-| **입력** | bid_id 선택, GA 실행 버튼, 모집단 크기, 세대 수 (선택) |
-| **프로세스** | 1. bid_id에 해당하는 모든 입찰 조회 (bid_applications)<br>2. 각 협력사 정보 조회 (vendors, evaluations)<br>3. GA 알고리즘 실행:<br>   - 적합도 = w1×가격 + w2×납기 + w3×품질 + w4×생산능력<br>   - 세대 20~30<br>   - 수렴 기준: 개선 < 1% 또는 세대 도달<br>4. 최적 협력사 추천 (상위 3개)<br>5. TCO 분석: (목표비용 - 최적비용) / 목표비용 |
-| **출력** | GA 실행 진행률, 최적 협력사 추천 (순위/점수/이유), TCO 절감 효과, 선택 버튼 |
-| **관련 테이블** | bid_applications, vendors, evaluations, bids |
-| **관계** | bid_applications (N:1) → bids<br>bid_applications (N:1) → vendors<br>evaluations (N:1) → vendors |
-
----
-
-### 6.5 parts_db_view.jsp - 부품 DB 조회
-
-| 항목 | 내용 |
-|------|------|
-| **입력** | 검색어 (부품명), 카테고리 필터 |
-| **프로세스** | 1. parts_db 테이블 검색:<br>   - LIKE 검색: WHERE part_name LIKE '%keyword%'<br>   - 또는 FULLTEXT 검색<br>2. 카테고리 필터 적용<br>3. 결과 정렬 (이름/가격)<br>4. 페이지네이션 (20건/페이지)<br>5. 응답 시간 < 1초 |
-| **출력** | 부품 목록 (부품코드, 부품명, 카테고리, 단가, 재질, 사양), 페이지네이션 |
-| **관련 테이블** | parts_db |
-| **관계** | - (단일 테이블 조회) |
-
----
-
-### 6.6 profile.jsp - 프로필 수정
-
-| 항목 | 내용 |
-|------|------|
-| **입력** | 이메일, 전화번호, 주소, 회사명, 사업자번호, 인증서 파일, 기존 비밀번호, 신규 비밀번호 |
-| **프로세스** | 1. 권한 검사 (자신의 프로필만)<br>2. 기본 정보 수정 (users UPDATE)<br>3. 회사 정보 수정 (vendors UPDATE - company_id 기반)<br>4. 인증서 파일 업로드:<br>   - 파일 유효성 검사<br>   - BLOB 변환<br>   - vendors 테이블 biz_doc/corp_doc 저장<br>5. 비밀번호 변경 시:<br>   - 기존 비밀번호 검증<br>   - 신규 비밀번호 해싱<br>   - users 테이블 UPDATE<br>6. 변경사항 저장 |
-| **출력** | 저장 완료 메시지, 수정된 정보 확인, 성공/실패 상태 |
-| **관련 테이블** | users, vendors |
-| **관계** | users (N:1) → vendors (company_id) |
+|---|---|
+| **입력** | 없음 (`Project04/insert_parts.sql` 파일 읽기) |
+| **프로세스** | SQL 파일을 줄 단위로 실행 |
+| **출력** | 완료 메시지, 현재 parts 건수 |
+| **관련 테이블** | parts |
 
 ---
 
 ## 7. 공통 UI
 
-### 7.1 navbar.jsp - 상단 네비게이션
-
-| 항목 | 내용 |
-|------|------|
-| **입력** | - (세션 정보 기반) |
-| **프로세스** | 1. 세션에서 user_id, role 조회<br>2. 역할별 메뉴 표시<br>3. 미읽은 공지 수 조회 (notice_reads)<br>4. 로그아웃 클릭 시 세션 삭제 |
-| **출력** | 로고, 역할별 메뉴, 사용자명, 미읽은 공지 배지, 로그아웃 버튼 |
-| **관련 테이블** | users, notices, notice_reads |
-| **관계** | notice_reads (N:1) → notices |
-
----
-
-### 7.2 sidebar.jsp - 좌측 사이드바
-
-| 항목 | 내용 |
-|------|------|
-| **입력** | - (세션 정보 기반) |
-| **프로세스** | 1. 세션에서 role 조회<br>2. 역할별 메뉴 (발주, 입찰, 배송, 평가, 정산, 공지, 대시보드)<br>3. 현재 페이지 강조 표시<br>4. 메뉴 클릭 시 해당 페이지로 이동 |
-| **출력** | 역할별 메뉴 목록, 활성 메뉴 표시 |
-| **관련 테이블** | - (UI 네비게이션만) |
-| **관계** | - |
+| 파일 | 역할 |
+|---|---|
+| header.jsp | 공통 헤더 |
+| buyerHeader.jsp | Buyer 메뉴 (대시보드, 회사정보, 부품검색, RFQ, RFQ 현황, 견적 비교, 발주, 발주현황, 입고, 검수, 클레임, 평가) |
+| supplierHeader.jsp | Supplier 메뉴 (대시보드, 회사정보, 신규 부품, 등록 부품, RFQ 접수, 견적 작성, 견적 현황, 수주현황, 출하 현황, 받은 클레임, 받은 평가, 거래이력) |
+| db.jsp | `getConnection()`, `close()` 공통 함수 (DB 계정은 env.jsp의 envGet으로 읽음) |
+| env.jsp | `.env` 또는 환경 변수에서 값 읽기 |
+| style.css | 공통 스타일 (Buyer 파랑, Supplier 초록) |
 
 ---
 
-## 8. 데이터베이스 관계도 요약
+## 8. 데이터베이스 관계 요약
 
-### 8.1 전체 테이블 관계
-
-```
-users (1) ----→ vendors (다:1) ← company_id
-  ↓
-  ├─→ bids (다:1) ← creator_id
-  │    ├─→ bid_applications (1:N)
-  │    │    ├─→ bid_certifications (1:N)
-  │    │    ├─→ bid_selection_reasons (1:N)
-  │    │    └─→ deliveries (1:1)
-  │    │         ├─→ settlements (1:1)
-  │    │         └─→ evaluations (되돌아감)
-  │    ├─→ bid_images (1:N)
-  │    └─→ parts_db (부품 검색)
-  │
-  ├─→ notices (다:1) ← created_by
-  │    └─→ notice_reads (1:N)
-  │
-  └─→ vendors (협력사) (1:N)
-       ├─→ bid_applications (1:N)
-       ├─→ deliveries (1:N)
-       ├─→ evaluations (1:N)
-       └─→ parts (1:N)
-
-parts ←─ deliveries (N:1)
-parts_db ←─ bids (부품 검색)
-```
-
-### 8.2 주요 관계 (1:N, N:1, N:M)
-
-| 관계 | 설명 |
-|------|------|
-| **users (1) : vendors (N)** | company_id - 사용자는 협력사에 속함 |
-| **bids (1) : bid_applications (N)** | bid_id - 발주에 여러 협력사가 입찰 |
-| **bid_applications (1) : bid_certifications (N)** | app_id - 입찰마다 인증 현황 |
-| **bid_applications (1) : bid_selection_reasons (N)** | app_id - 입찰마다 선택 사유 |
-| **bids (1) : bid_images (N)** | bid_id - 발주마다 여러 이미지 |
-| **deliveries (1) : settlements (1)** | delivery_id - 배송 1건 = 정산 1건 |
-| **vendors (1) : evaluations (N)** | vendor_id - 협력사 월별 평가 |
-| **vendors (1) : deliveries (N)** | vendor_id - 협력사의 여러 배송 |
-| **vendors (1) : bid_applications (N)** | vendor_id - 협력사의 여러 입찰 |
-| **vendors (1) : parts (N)** | vendor_id - 협력사의 여러 부품 |
-| **parts (1) : deliveries (N)** | part_code - 부품의 여러 배송 |
-| **notices (1) : notice_reads (N)** | notice_id - 공지 1개 = 사용자별 읽음 기록 |
+- 테이블 12개: buyers, suppliers, parts, supplier_parts, rfq, quotes, purchase_orders, shipments, receivings, inspections, claims, supplier_ratings
+- 거래 흐름: rfq → quotes → purchase_orders → shipments → receivings → inspections → claims / supplier_ratings
+- 테이블 간 연결은 ID 컬럼으로 하며, SQL 파일에 외래키(FK) 제약은 정의되어 있지 않습니다.
 
 ---
 
 ## 9. 요약
 
-- **총 UI 개수**: 20개 (인증 2개, 발주 2개, 입찰 2개, 배송 2개, 협력사 4개, 시스템 6개, 공통 2개)
-- **관련 테이블**: 14개
-- **핵심 관계**: 
-  - 1:N (발주-입찰, 발주-이미지, 배송-정산)
-  - N:1 (모든 외래키)
-  - 1:1 (배송-정산)
-- **자동화 프로세스**: 위험도 평가, 평가 자동 계산, 정산 자동 생성, GA 알고리즘
+- Buyer 화면: 부품 검색, RFQ, 견적 비교, 발주, 입고, 검수, 클레임, 평가
+- Supplier 화면: 부품 등록, RFQ 접수, 견적 작성, 수주, 출하, 클레임 응답, 받은 평가, 거래이력
+- 확인 필요 항목: vehicle_types 필드명, rating의 overall_score 계산, rating_ex.jsp 용도, supplierParts와 supplierPart의 차이, purchaseOrder의 total_amount 계산 위치
+
+---
+
+**마지막 업데이트**: 2026-10-15
