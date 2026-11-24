@@ -33,6 +33,12 @@
     .badge-접수 { background: #e0e7ff; color: #3730a3; }
     .badge-진행중 { background: #fef3c7; color: #92400e; }
     .badge-해결 { background: #d1fae5; color: #065f46; }
+    .badge-미회신 { background: #f1f5f9; color: #475569; }
+    .badge-검토중 { background: #fef3c7; color: #92400e; }
+    .badge-교환예정 { background: #e0e7ff; color: #3730a3; }
+    .badge-반품예정 { background: #fee2e2; color: #991b1b; }
+    .badge-환불예정 { background: #fce7f3; color: #9d174d; }
+    .badge-해결됨 { background: #d1fae5; color: #065f46; }
     .btn { padding: 6px 12px; border: none; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
     .btn-primary { background: #357b66; color: white; }
     .btn-primary:hover { background: #2d6952; }
@@ -80,7 +86,7 @@
             ResultSet r = null;
             try {
               c = getConnection();
-              String sql = "SELECT cl.claim_id, cl.po_id, cl.claim_type, cl.claim_content, cl.created_date, cl.claim_status FROM claims cl WHERE cl.supplier_id = ? ORDER BY cl.claim_id DESC";
+              String sql = "SELECT cl.claim_id, cl.po_id, cl.claim_type, cl.claim_content, cl.created_date, cl.claim_status, cl.response_status FROM claims cl WHERE cl.supplier_id = ? ORDER BY cl.claim_id DESC";
               p = c.prepareStatement(sql, ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);
               p.setString(1, supplierId);
               r = p.executeQuery();
@@ -103,7 +109,7 @@
                 <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><%= r.getString("claim_content") != null ? r.getString("claim_content") : "-" %></td>
                 <td><%= r.getObject("created_date") != null ? r.getObject("created_date") : "-" %></td>
                 <td>
-                  <span class="badge badge-<%=r.getString("claim_status")%>"><%= r.getString("claim_status") %></span>
+                  <% String respSt = r.getString("response_status"); if (respSt == null || respSt.isEmpty()) respSt = "미회신"; %><span class="badge badge-<%= respSt %>"><%= respSt %></span>
                 </td>
                 <td>
                   <div class="action-cell">

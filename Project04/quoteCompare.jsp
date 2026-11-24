@@ -82,7 +82,8 @@
           c = getConnection();
           p = c.prepareStatement(
             "SELECT rf.rfq_id, pt.part_name, pt.part_number, rf.request_qty, rf.unit, rf.quote_deadline, " +
-            "       COUNT(q.quote_id) as quote_count, rf.status " +
+            "       COUNT(q.quote_id) as quote_count, rf.status, " +
+            "       (SELECT COUNT(*) FROM purchase_orders po JOIN quotes q2 ON po.quote_id = q2.quote_id WHERE q2.rfq_id = rf.rfq_id) as po_count " +
             "FROM rfq rf " +
             "JOIN parts pt ON rf.part_id = pt.part_id " +
             "LEFT JOIN quotes q ON rf.rfq_id = q.rfq_id " +
@@ -97,7 +98,11 @@
 
           if (!r.first()) {
       %>
+            <% if ("buyer".equals(session.getAttribute("role"))) { %>
             <div class="alert-info">📭 RFQ가 없습니다. <a href="rfq.jsp">RFQ를 작성</a>해주세요.</div>
+            <% } else { %>
+            <div class="alert-info">⚠️ 바이어로 로그인되어 있지 않습니다. <a href="logout.jsp">로그아웃</a> 후 바이어로 다시 로그인해주세요.</div>
+            <% } %>
       <%
           } else {
             r.beforeFirst();
@@ -109,6 +114,7 @@
               String unit = r.getString("unit");
               String deadline = r.getString("quote_deadline");
               int quoteCount = r.getInt("quote_count");
+              int poCount = r.getInt("po_count");
               String status = r.getString("status");
       %>
             <div class="rfq-card">
@@ -126,7 +132,9 @@
                 </div>
               </div>
               <div class="rfq-actions">
-                <% if (quoteCount > 0) { %>
+                <% if (poCount > 0) { %>
+                <span style="color: #059669; font-weight: 700; font-size: 13px;">✔ 비교 완료 (발주됨)</span>
+                <% } else if (quoteCount > 0) { %>
                 <a href="rfqQuoteCompare.jsp?rfq_id=<%= rfqId %>" class="btn btn-primary" style="padding: 8px 16px; background: #2c70b5; color: white; border: none; border-radius: 6px; text-decoration: none; cursor: pointer;">
                   📊 비교
                 </a>

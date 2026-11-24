@@ -61,7 +61,6 @@
                     <th>송장번호</th>
                     <th>ETA</th>
                     <th>배송상태</th>
-                    <th>작업</th>
                 </tr>
             </thead>
             <tbody>
@@ -79,7 +78,7 @@
                     if (!r.first()) {
                 %>
                         <tr>
-                            <td colspan="9" style="text-align: center; color: #999; padding: 40px;">
+                            <td colspan="8" style="text-align: center; color: #999; padding: 40px;">
                                 📭 거래이력이 없습니다.
                             </td>
                         </tr>
@@ -92,7 +91,7 @@
                             if ("배송중".equals(status)) badgeClass = "badge-warning";
                             else if ("배송완료".equals(status) || "입고".equals(status) || "완료".equals(status)) badgeClass = "badge-success";
                 %>
-                        <tr style="cursor: pointer;" onclick="location.href='shipment.jsp?id=<%= r.getString("shipment_id") %>'" onmouseover="this.style.backgroundColor='#f0fdf4'" onmouseout="this.style.backgroundColor=''">
+                        <tr style="cursor: pointer;" onclick="location.href='shipmentDetail.jsp?from=history&shipment_id=<%= r.getString("shipment_id") %>'" onmouseover="this.style.backgroundColor='#f0fdf4'" onmouseout="this.style.backgroundColor=''">
                             <td><strong><%= r.getString("shipment_id") %></strong></td>
                             <td><%= r.getString("po_id") %></td>
                             <td style="text-align: right;">
@@ -117,11 +116,6 @@
                             <td>
                                 <span class="badge <%= badgeClass %>"><%= status %></span>
                             </td>
-                            <td onclick="event.stopPropagation()">
-                                <div class="action-cell">
-                                    <a href="shipment.jsp?id=<%= r.getString("shipment_id") %>" class="btn btn-supplier" style="font-size: 12px; padding: 6px 10px;">상세</a>
-                                </div>
-                            </td>
                         </tr>
                 <%
                         }
@@ -129,7 +123,7 @@
                 } catch (Exception e) {
                 %>
                     <tr>
-                        <td colspan="9" style="text-align: center; color: #dc2626; padding: 20px;">
+                        <td colspan="8" style="text-align: center; color: #dc2626; padding: 20px;">
                             ✗ 오류: <%= e.getMessage() %>
                         </td>
                     </tr>

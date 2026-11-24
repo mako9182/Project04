@@ -288,7 +288,7 @@ try {
   <main>
     <div class="page-header">
       <div class="breadcrumb">
-        <a href="supplierShipmentList.jsp">출하 현황</a> / <%= shipmentId %>
+        <a href="<%= "history".equals(request.getParameter("from")) ? "supplierHistory.jsp" : "supplierShipmentList.jsp" %>"><%= "history".equals(request.getParameter("from")) ? "거래이력" : "출하 현황" %></a> / <%= shipmentId %>
       </div>
       <h1 class="page-title"><%= shipmentId %> - 출하 상세</h1>
     </div>
@@ -468,7 +468,7 @@ try {
 
     <!-- 액션 버튼 -->
     <div style="text-align: center;">
-      <a href="supplierShipmentList.jsp" class="action-btn">목록으로</a>
+      <a href="<%= "history".equals(request.getParameter("from")) ? "supplierHistory.jsp" : "supplierShipmentList.jsp" %>" class="action-btn">목록으로</a>
     </div>
   </main>
 

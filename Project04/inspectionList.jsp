@@ -76,7 +76,7 @@
             ResultSet r = null;
             try {
               c = getConnection();
-              String sql = "SELECT i.inspection_id, i.receiving_id, i.pass_qty, i.defect_qty, i.inspection_result FROM inspections i JOIN receivings rec ON i.receiving_id = rec.receiving_id JOIN purchase_orders po ON rec.po_id = po.po_id WHERE po.buyer_id = ? ORDER BY i.inspection_id DESC";
+              String sql = "SELECT i.inspection_id, i.receiving_id, i.pass_qty, i.defect_qty, i.inspection_result, po.po_id, po.supplier_id FROM inspections i JOIN receivings rec ON i.receiving_id = rec.receiving_id JOIN purchase_orders po ON rec.po_id = po.po_id WHERE po.buyer_id = ? ORDER BY i.inspection_id DESC";
               p = c.prepareStatement(sql, ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);
               p.setString(1, buyerId);
               r = p.executeQuery();
@@ -103,6 +103,7 @@
                 <td>
                   <div class="action-cell">
                     <a href="inspection.jsp?inspection_id=<%= r.getString("inspection_id") %>" class="btn btn-primary">상세</a>
+                    <a href="rating.jsp?po_id=<%= r.getString("po_id") %>&supplier_id=<%= r.getString("supplier_id") %>" class="btn btn-primary">평가</a>
                   </div>
                 </td>
               </tr>

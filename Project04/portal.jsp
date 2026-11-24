@@ -260,7 +260,7 @@
 <body>
   <div class="portal-container">
     <div class="portal-header">
-      <h1>🚗 B2B Auto Parts Open Market</h1>
+      <h1><span style="-webkit-text-fill-color: initial; background: none;">🚗</span> B2B Auto Parts Open Market</h1>
       <p>자동차 부품 공급망 플랫폼</p>
     </div>
 

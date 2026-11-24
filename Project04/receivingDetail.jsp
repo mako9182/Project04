@@ -174,7 +174,7 @@ if ("geocode".equals(apiAction)) {
 
 String buyerId = (String) session.getAttribute("id");
 String receivingId = request.getParameter("receiving_id");
-String poId = "", receivingDate = "", receivingQty = "", receivingStatus = "";
+String poId = "", receivingDate = "", receivingQty = "", receivingStatus = "", shipmentStatus = "";
 String partName = "", supplierId = "", supplierName = "", trackingNo = "", carrier = "";
 
 if(receivingId == null || receivingId.isEmpty()) {
@@ -193,7 +193,7 @@ PreparedStatement p = null;
 ResultSet r = null;
 try {
   c = getConnection();
-  p = c.prepareStatement("SELECT rec.po_id, rec.actual_receiving_date, rec.receiving_qty, rec.receiving_status, pt.part_name, s.supplier_id, s.company_name, sh.tracking_no, sh.carrier FROM receivings rec JOIN purchase_orders po ON rec.po_id = po.po_id JOIN parts pt ON po.part_id = pt.part_id JOIN suppliers s ON po.supplier_id = s.supplier_id LEFT JOIN shipments sh ON po.po_id = sh.po_id WHERE rec.receiving_id = ? AND po.buyer_id = ?");
+  p = c.prepareStatement("SELECT rec.po_id, rec.actual_receiving_date, rec.receiving_qty, rec.receiving_status, pt.part_name, s.supplier_id, s.company_name, sh.tracking_no, sh.carrier, sh.shipment_status FROM receivings rec JOIN purchase_orders po ON rec.po_id = po.po_id JOIN parts pt ON po.part_id = pt.part_id JOIN suppliers s ON po.supplier_id = s.supplier_id LEFT JOIN shipments sh ON po.po_id = sh.po_id WHERE rec.receiving_id = ? AND po.buyer_id = ?");
   p.setString(1, receivingId);
   p.setString(2, buyerId);
   r = p.executeQuery();
@@ -207,6 +207,7 @@ try {
     supplierName = r.getString(7) != null ? r.getString(7) : "";
     trackingNo = r.getString(8) != null ? r.getString(8) : "";
     carrier = r.getString(9) != null ? r.getString(9) : "";
+    shipmentStatus = r.getString(10) != null ? r.getString(10) : "";
   }
   r.close(); p.close();
 } catch(Exception e) {
@@ -460,6 +461,9 @@ try {
 
     <!-- 액션 버튼 -->
     <div style="text-align: center;">
+      <% if ("배송완료".equals(shipmentStatus)) { %>
+      <a href="inspection.jsp?receiving_id=<%= receivingId %>" class="action-btn" style="background: #059669;">검수</a>
+      <% } %>
       <a href="receiving.jsp?receiving_id=<%= receivingId %>" class="action-btn">수정</a>
       <a href="receivingList.jsp" class="action-btn">목록으로</a>
     </div>

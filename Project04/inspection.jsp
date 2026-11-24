@@ -17,6 +17,23 @@ String inspectionId = request.getParameter("inspection_id");
 String receivingId = request.getParameter("receiving_id");
 String receivingQty = "", passQty = "", defectQty = "", inspectionResult = "", inspectionNote = "";
 
+if ((inspectionId == null || inspectionId.isEmpty()) && receivingId != null && !receivingId.isEmpty()) {
+  Connection cf = null;
+  PreparedStatement pf = null;
+  ResultSet rf = null;
+  try {
+    cf = getConnection();
+    pf = cf.prepareStatement("SELECT inspection_id FROM inspections WHERE receiving_id = ? ORDER BY inspection_id DESC LIMIT 1");
+    pf.setString(1, receivingId);
+    rf = pf.executeQuery();
+    if (rf.next()) inspectionId = rf.getString("inspection_id");
+  } catch (Exception e) {
+    err = "검수 조회 실패: " + e.getMessage();
+  } finally {
+    close(rf, pf, cf);
+  }
+}
+
 if (inspectionId != null && !inspectionId.isEmpty()) {
   Connection c = null;
   PreparedStatement p = null;
@@ -102,6 +119,12 @@ if("POST".equalsIgnoreCase(request.getMethod())){
       p.setString(6,request.getParameter("inspection_note"));
       p.executeUpdate();
     }
+    String resultVal = request.getParameter("inspection_result");
+    String recvStatus = "합격".equals(resultVal) ? "입고완료" : ("조건부".equals(resultVal) ? "부분입고" : "입고반려");
+    p = c.prepareStatement("UPDATE receivings SET receiving_status=? WHERE receiving_id=?");
+    p.setString(1, recvStatus);
+    p.setString(2, request.getParameter("receiving_id"));
+    p.executeUpdate();
     response.sendRedirect("inspectionList.jsp");
     return;
   }catch(Exception e){err=e.toString();}finally{close(p,c);}
@@ -159,7 +182,7 @@ if("POST".equalsIgnoreCase(request.getMethod())){
                   r2 = p2.executeQuery();
                   while (r2.next()) {
                 %>
-                <option value="<%= r2.getString("receiving_id") %>"><%= r2.getString("receiving_id") %> (PO: <%= r2.getString("po_id") %>, 수량: <%= r2.getObject("receiving_qty") %>)</option>
+                <option value="<%= r2.getString("receiving_id") %>" <%= r2.getString("receiving_id").equals(receivingId) ? "selected" : "" %>><%= r2.getString("receiving_id") %> (PO: <%= r2.getString("po_id") %>, 수량: <%= r2.getObject("receiving_qty") %>)</option>
                 <%
                   }
                 } catch (Exception e) {
@@ -205,8 +228,8 @@ if("POST".equalsIgnoreCase(request.getMethod())){
 
           <div class="form-row full">
             <div style="background: #f0f9ff; border-radius: 4px; padding: 12px; font-size: 13px; color: #164e63; display: flex; justify-content: space-between; align-items: center;">
-              <span><strong>합격률:</strong> <span id="passRate">98.0</span>%</span>
-              <span><strong>불량률:</strong> <span id="defectRate">2.0</span>%</span>
+              <span><strong>합격률:</strong> <span id="passRate">0.0</span>%</span>
+              <span><strong>불량률:</strong> <span id="defectRate">0.0</span>%</span>
             </div>
           </div>
         </div>
@@ -258,12 +281,10 @@ if("POST".equalsIgnoreCase(request.getMethod())){
 
     function calculateRate() {
       const total = (parseFloat(passQty.value) || 0) + (parseFloat(defectQty.value) || 0);
-      if (total > 0) {
-        const pass = ((parseFloat(passQty.value) / total) * 100).toFixed(1);
-        const defect = ((parseFloat(defectQty.value) / total) * 100).toFixed(1);
-        passRate.textContent = pass;
-        defectRate.textContent = defect;
-      }
+      const pass = total > 0 ? ((parseFloat(passQty.value) || 0) / total * 100).toFixed(1) : "0.0";
+      const defect = total > 0 ? ((parseFloat(defectQty.value) || 0) / total * 100).toFixed(1) : "0.0";
+      passRate.textContent = pass;
+      defectRate.textContent = defect;
     }
 
     passQty.addEventListener('change', calculateRate);

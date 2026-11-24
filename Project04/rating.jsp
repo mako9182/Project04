@@ -46,6 +46,11 @@ if (ratingId != null && !ratingId.isEmpty()) {
 }
 
 // DELETE 처리
+if (ratingId == null) {
+    if (request.getParameter("supplier_id") != null) supplierId = request.getParameter("supplier_id");
+    if (request.getParameter("po_id") != null) poId = request.getParameter("po_id");
+}
+
 if ("delete".equals(request.getParameter("action"))) {
   if ("확정".equals(ratingStatus)) {
     err = "❌ 확정된 평가는 삭제할 수 없습니다.";

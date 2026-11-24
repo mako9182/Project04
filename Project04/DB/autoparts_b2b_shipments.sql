@@ -7,7 +7,7 @@
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!50503 SET NAMES utf8 */;
+/*!50503 SET NAMES utf8mb4 */;
 /*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
 /*!40103 SET TIME_ZONE='+00:00' */;
 /*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
@@ -23,16 +23,16 @@ DROP TABLE IF EXISTS `shipments`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `shipments` (
-  `shipment_id` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `po_id` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `shipment_id` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `po_id` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `shipment_qty` int NOT NULL,
   `shipment_date` date NOT NULL,
-  `carrier` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `tracking_no` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `carrier` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `tracking_no` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `eta` date DEFAULT NULL,
-  `shipment_status` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `shipment_from_address` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '출발지 주소 (공급업체)',
-  `shipment_to_address` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '도착지 주소 (구매처)',
+  `shipment_status` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `shipment_from_address` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '출발지 주소 (공급업체)',
+  `shipment_to_address` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '도착지 주소 (구매처)',
   PRIMARY KEY (`shipment_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -56,4 +56,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-09-29 16:01:53
+-- Dump completed on 2026-10-29 11:39:36

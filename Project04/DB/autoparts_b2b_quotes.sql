@@ -7,7 +7,7 @@
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!50503 SET NAMES utf8 */;
+/*!50503 SET NAMES utf8mb4 */;
 /*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
 /*!40103 SET TIME_ZONE='+00:00' */;
 /*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
@@ -23,18 +23,18 @@ DROP TABLE IF EXISTS `quotes`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `quotes` (
-  `quote_id` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `rfq_id` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `supplier_id` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `quote_id` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `rfq_id` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `supplier_id` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `quote_price` decimal(15,2) NOT NULL,
   `supply_qty` int NOT NULL,
   `supply_date` date NOT NULL,
   `moq` int DEFAULT NULL,
   `shipping_cost` decimal(15,2) DEFAULT NULL,
-  `payment_terms` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `payment_terms` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `valid_until` date NOT NULL,
-  `note` text COLLATE utf8mb4_unicode_ci,
-  `status` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT '제출',
+  `note` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `status` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '제출',
   PRIMARY KEY (`quote_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -45,7 +45,7 @@ CREATE TABLE `quotes` (
 
 LOCK TABLES `quotes` WRITE;
 /*!40000 ALTER TABLE `quotes` DISABLE KEYS */;
-INSERT INTO `quotes` VALUES ('QT1790659165405','RFQ1790659127210','SUP001',12345.00,12345,'2026-09-30',12345,1000.00,NULL,'2026-09-30','','제출');
+INSERT INTO `quotes` VALUES ('QT1790659165405','RFQ1790659127210','SUP001',12345.00,12345,'2026-09-30',12345,1000.00,NULL,'2026-09-30','','제출'),('QT1793240676216','RFQ1793240651605','SUP001',30000.00,123,'2026-11-19',200,500.00,'월말결제','2026-10-29','x','제출'),('QT1793241185112','RFQ1793240651605','SUP003',100000.00,100,'2026-10-31',30,10000.00,'후금','2026-10-28','x','제출'),('QT1793241350011','RFQ1793240651605','SUP004',100000.00,10000,'2026-11-06',30,100000.00,'월말결제','2026-11-02','x','제출'),('QT1793241436298','RFQ1793240651605','SUP002',20000.00,10000,'2026-11-12',500,3000.00,'월말결제','2026-10-22','x','제출'),('QT1793241474044','RFQ1793240651605','SUP005',100000.00,100,'2026-11-04',30,100000.00,'선금','2026-10-27','x','제출');
 /*!40000 ALTER TABLE `quotes` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -58,4 +58,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-09-29 16:01:53
+-- Dump completed on 2026-10-29 11:39:36

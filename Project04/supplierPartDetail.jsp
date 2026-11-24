@@ -2,7 +2,7 @@
 2026-09-29 - Project04 - 부품 상세 조회 (공급업체별)
 파일 위치: Project04/supplierPartDetail.jsp
 기능: 공급업체별 부품 상세 정보 조회
-역할: Buyer 시스템
+역할: Supplier 시스템
 --%>
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ include file="db.jsp" %>
@@ -131,7 +131,7 @@ try {
   </style>
 </head>
 <body>
-  <%@ include file="buyerHeader.jsp" %>
+  <%@ include file="supplierHeader.jsp" %>
 
   <main>
     <div class="page-header">
@@ -271,37 +271,44 @@ try {
             <th>현재재고</th>
             <th>납기(일)</th>
             <th>평점</th>
-            <th>작업</th>
           </tr>
         </thead>
         <tbody>
           <%
             try {
               c = getConnection();
-              p = c.prepareStatement("SELECT sp.supplier_part_id, sp.supplier_id, sp.sale_price, sp.moq, sp.inventory_qty, sp.lead_time_days, sp.rating, s.company_name FROM supplier_parts sp JOIN suppliers s ON sp.supplier_id = s.supplier_id WHERE sp.part_id=? ORDER BY sp.sale_price ASC");
+              p = c.prepareStatement("SELECT sp.supplier_part_id, sp.supplier_id, sp.sale_price, sp.moq, sp.inventory_qty, sp.lead_time_days, sp.rating, s.company_name FROM supplier_parts sp JOIN suppliers s ON sp.supplier_id = s.supplier_id WHERE sp.part_id=? ORDER BY (sp.supplier_id = ?) DESC, sp.sale_price ASC");
               p.setString(1, partId);
+              String viewerSupplierId = "supplier".equals(session.getAttribute("role")) ? (String) session.getAttribute("id") : null;
+              p.setString(2, viewerSupplierId != null ? viewerSupplierId : "");
               r = p.executeQuery();
               boolean hasSupplier = false;
               while(r.next()) {
                 hasSupplier = true;
           %>
+          <%
+                boolean isOwnRow = "supplier".equals(session.getAttribute("role"))
+                    && r.getString("supplier_id") != null
+                    && r.getString("supplier_id").equals(session.getAttribute("id"));
+          %>
           <tr>
             <td><strong><%= r.getString("company_name") %></strong></td>
+            <% if (isOwnRow) { %>
             <td><%= String.format("%,d", r.getLong("sale_price")) %></td>
             <td><%= String.format("%,d", r.getLong("moq")) %></td>
             <td><%= String.format("%,d", r.getLong("inventory_qty")) %></td>
             <td style="text-align: center;"><%= r.getLong("lead_time_days") %>일</td>
             <td style="text-align: center;">⭐ <%= String.format("%.1f", r.getDouble("rating")) %></td>
-            <td style="text-align: center;">
-              <a href="rfq.jsp?part_id=<%= partId %>&part_name=<%= java.net.URLEncoder.encode(partName, "UTF-8") %>&part_number=<%= partNumber %>&vehicle_type=<%= vehicleType %>" class="action-btn">RFQ</a>
-            </td>
+            <% } else { %>
+            <td colspan="5" style="text-align: center; color: #94a3b8;">비공개</td>
+            <% } %>
           </tr>
           <%
               }
               if(!hasSupplier) {
           %>
           <tr>
-            <td colspan="7" style="text-align: center; color: #94a3b8; padding: 20px;">
+            <td colspan="6" style="text-align: center; color: #94a3b8; padding: 20px;">
               이 부품을 공급하는 업체가 없습니다.
             </td>
           </tr>
@@ -311,7 +318,7 @@ try {
             } catch(Exception e) {
           %>
           <tr>
-            <td colspan="7" style="text-align: center; color: #dc2626; padding: 20px;">
+            <td colspan="6" style="text-align: center; color: #dc2626; padding: 20px;">
               오류: <%= e.getMessage() %>
             </td>
           </tr>

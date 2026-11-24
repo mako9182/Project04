@@ -70,6 +70,8 @@ String buyerId = (String) session.getAttribute("id");
               <th>입고일</th>
               <th style="text-align: right;">입고수량</th>
               <th>상태</th>
+              <th>배송 상태</th>
+              <th>검수</th>
             </tr>
           </thead>
           <tbody>
@@ -79,14 +81,14 @@ String buyerId = (String) session.getAttribute("id");
             ResultSet r = null;
             try {
               c = getConnection();
-              String sql = "SELECT rec.receiving_id, rec.po_id, rec.actual_receiving_date, rec.receiving_qty, rec.receiving_status FROM receivings rec JOIN purchase_orders po ON rec.po_id = po.po_id WHERE po.buyer_id = ? ORDER BY rec.receiving_id DESC";
+              String sql = "SELECT rec.receiving_id, rec.po_id, rec.actual_receiving_date, rec.receiving_qty, rec.receiving_status, (SELECT s.shipment_status FROM shipments s WHERE s.po_id = rec.po_id ORDER BY s.shipment_id DESC LIMIT 1) AS shipment_status FROM receivings rec JOIN purchase_orders po ON rec.po_id = po.po_id WHERE po.buyer_id = ? ORDER BY rec.receiving_id DESC";
               p = c.prepareStatement(sql, ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);
               p.setString(1, buyerId);
               r = p.executeQuery();
               if (!r.first()) {
             %>
               <tr>
-                <td colspan="6" style="text-align: center; color: #999; padding: 40px;">
+                <td colspan="7" style="text-align: center; color: #999; padding: 40px;">
                   📭 입고 데이터가 없습니다.
                 </td>
               </tr>
@@ -103,6 +105,12 @@ String buyerId = (String) session.getAttribute("id");
                 <td>
                   <span class="badge badge-<%=r.getString("receiving_status")%>"><%= r.getString("receiving_status") %></span>
                 </td>
+                <td><%= r.getString("shipment_status") != null ? r.getString("shipment_status") : "-" %></td>
+                <td onclick="event.stopPropagation();">
+                  <% if ("배송완료".equals(r.getString("shipment_status"))) { %>
+                  <a href="inspection.jsp?receiving_id=<%= r.getString("receiving_id") %>" class="btn btn-primary" style="padding: 4px 10px; font-size: 12px;">검수</a>
+                  <% } else { %>-<% } %>
+                </td>
               </tr>
             <%
                 }
@@ -110,7 +118,7 @@ String buyerId = (String) session.getAttribute("id");
             } catch (Exception e) {
             %>
               <tr>
-                <td colspan="6" style="text-align: center; color: #dc2626; padding: 20px;">
+                <td colspan="7" style="text-align: center; color: #dc2626; padding: 20px;">
                   ✗ 오류: <%= e.getMessage() %>
                 </td>
               </tr>

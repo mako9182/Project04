@@ -7,7 +7,7 @@
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!50503 SET NAMES utf8 */;
+/*!50503 SET NAMES utf8mb4 */;
 /*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
 /*!40103 SET TIME_ZONE='+00:00' */;
 /*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
@@ -23,18 +23,18 @@ DROP TABLE IF EXISTS `parts`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `parts` (
-  `part_id` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `part_number` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `oem_part_no` varchar(80) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `part_name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `category` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `sub_category` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `vehicle_maker` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `vehicle_model` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `model_year` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `engine_model` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `specification` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `material` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `part_id` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `part_number` varchar(80) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `oem_part_no` varchar(80) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `part_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `category` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `sub_category` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `vehicle_maker` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `vehicle_model` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `model_year` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `engine_model` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `specification` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `material` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `weight_kg` decimal(10,2) DEFAULT NULL,
   `part_image` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `drawing_file` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
@@ -63,4 +63,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-09-29 16:01:53
+-- Dump completed on 2026-10-29 11:39:35

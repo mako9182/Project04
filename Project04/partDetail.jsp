@@ -39,6 +39,12 @@ try {
   }
   r.close();
   p.close();
+  p = c.prepareStatement("SELECT COUNT(*) FROM supplier_parts WHERE part_id=?");
+  p.setString(1, partId);
+  r = p.executeQuery();
+  if(r.next()) supplierCount = r.getInt(1);
+  r.close();
+  p.close();
 } catch(Exception e) {
   System.out.println("부품 조회 오류: " + e.toString());
 } finally {

@@ -31,7 +31,7 @@ if ("POST".equalsIgnoreCase(request.getMethod())) {
     if ("검토중".equals(responseStatus)) {
       claimStatusToUpdate = "검토중";
     } else if ("교환예정".equals(responseStatus) || "반품예정".equals(responseStatus) || "환불예정".equals(responseStatus)) {
-      claimStatusToUpdate = "회신대기";
+      claimStatusToUpdate = "회신완료";
     } else if ("해결됨".equals(responseStatus)) {
       claimStatusToUpdate = "해결";
     }
